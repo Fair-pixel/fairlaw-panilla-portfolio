@@ -108,23 +108,26 @@ body.pj-body{ background:var(--paper); }
 /* ---------- showcase reel ----------
    Auto-playing ~10s crossfade slideshow of live-site screenshots, sized to
    fill a .pj-v-media box. 4 slides x 2.5s = 10s, looping. */
-.reel{ position:absolute; inset:0; overflow:hidden; background:#0b0916; }
+.reel{ position:absolute; inset:0; overflow:hidden; background:#13162c; }
 .reel-slide{
   position:absolute; inset:0; margin:0; opacity:0;
-  animation:reel-cross 10s infinite; will-change:opacity;
+  animation:reel-cross 12s infinite; will-change:opacity;
 }
-.reel-slide img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; }
+.reel-slide img{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; display:block; }
 .reel-slide figcaption{
   position:absolute; left:0; right:0; bottom:0; z-index:2; padding:16px 18px;
   background:linear-gradient(180deg, transparent, rgba(11,9,22,.82)); color:#fff;
   font-family:var(--font-body); font-weight:800; font-size:15px; letter-spacing:.01em;
 }
 .reel-slide:nth-of-type(1){ animation-delay:0s; }
-.reel-slide:nth-of-type(2){ animation-delay:2.5s; }
-.reel-slide:nth-of-type(3){ animation-delay:5s; }
-.reel-slide:nth-of-type(4){ animation-delay:7.5s; }
+.reel-slide:nth-of-type(2){ animation-delay:2s; }
+.reel-slide:nth-of-type(3){ animation-delay:4s; }
+.reel-slide:nth-of-type(4){ animation-delay:6s; }
+.reel-slide:nth-of-type(5){ animation-delay:8s; }
+.reel-slide:nth-of-type(6){ animation-delay:10s; }
+/* 6 slides x 2s = 12s loop; ~16.6% window each with a short crossfade overlap */
 @keyframes reel-cross{
-  0%{ opacity:0; } 2%{ opacity:1; } 22%{ opacity:1; } 25%{ opacity:0; } 100%{ opacity:0; }
+  0%{ opacity:0; } 1.5%{ opacity:1; } 14.6%{ opacity:1; } 16.6%{ opacity:0; } 100%{ opacity:0; }
 }
 .reel-badge{
   position:absolute; left:14px; top:14px; z-index:3; font-family:var(--font-mono);
