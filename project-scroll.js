@@ -23,6 +23,28 @@
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var small = window.matchMedia && window.matchMedia("(max-width: 760px)").matches;
 
+  /* ---- showcase reel: crossfade through .reel-slide, any count ----
+     Runs everywhere (incl. mobile / no-pin). With reduced motion it just
+     shows the first slide and never cycles. */
+  function initReels() {
+    var reels = document.querySelectorAll(".reel");
+    for (var r = 0; r < reels.length; r++) {
+      (function (reel) {
+        var slides = reel.querySelectorAll(".reel-slide");
+        if (!slides.length) return;
+        var i = 0;
+        slides[0].classList.add("is-active");
+        if (reduce || slides.length < 2) return;
+        setInterval(function () {
+          slides[i].classList.remove("is-active");
+          i = (i + 1) % slides.length;
+          slides[i].classList.add("is-active");
+        }, 2000); // ~2s per slide
+      })(reels[r]);
+    }
+  }
+  initReels();
+
   var wrap = document.querySelector(".pin-wrap");
   var track = document.getElementById("pinTrack");
 
