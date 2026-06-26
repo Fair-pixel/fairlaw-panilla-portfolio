@@ -7,6 +7,9 @@ node_modules/
 /blob-report/
 /playwright/.cache/
 
+# résumé / personal PDFs — kept out of the repo
+assets/*.pdf
+
 # image-slot drop persistence (local only, not part of the site source)
 .image-slots.state.json
 
