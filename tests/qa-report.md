@@ -1,7 +1,7 @@
 # Portfolio Capstone — QA Report
 
-- **Target:** http://localhost:5599/
-- **Generated:** 2026-06-26T22:54:16.404Z
+- **Target:** https://portfolio-site-sepia-psi.vercel.app/
+- **Generated:** 2026-06-26T23:05:40.015Z
 - **Checks:** 9 — ✅ 9 passed · ⚠️ 0 warnings · ❌ 0 failed
 
 > ## ✅ SHIP — all 3 non-negotiable capstone rules pass

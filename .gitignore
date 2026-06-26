@@ -18,3 +18,5 @@ assets/*.pdf
 Thumbs.db
 desktop.ini
 *.log
+
+.vercel

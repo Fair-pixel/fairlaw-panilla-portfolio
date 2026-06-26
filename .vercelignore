@@ -1,0 +1,11 @@
+# Dev/test tooling — not part of the static site that ships to production.
+node_modules
+tests
+playwright.config.ts
+serve.mjs
+package.json
+package-lock.json
+.image-slots.state.json
+
+# Note: assets/*.pdf (résumé) is intentionally NOT ignored — the live site
+# needs it for the download link, even though it's kept out of git.
