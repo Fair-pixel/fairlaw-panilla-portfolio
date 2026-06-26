@@ -1,0 +1,160 @@
+/* ============================================================
+   PROJECT DETAIL PAGE
+   Scroll choreography modelled on duyvenvoorde.nl/en/our-approach:
+   vertical → pinned horizontal pan → vertical. Built on a sticky
+   pin + scroll-driven translateX (no GSAP), so it stays a single
+   self-contained static page. A floating arrow guide rotates to
+   show the current scroll direction.
+   ============================================================ */
+
+body.pj-body{ background:var(--paper); }
+
+/* ---------- top bar ---------- */
+.pj-bar{
+  position:fixed; inset:0 0 auto 0; z-index:140; height:60px;
+  display:flex; align-items:center; gap:22px; padding:0 28px;
+  background:color-mix(in srgb, var(--surface) 84%, transparent);
+  -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.pj-bar .back{
+  font-family:var(--font-mono); font-size:12px; letter-spacing:.12em; text-transform:uppercase;
+  color:var(--ink); text-decoration:none; display:inline-flex; align-items:center; gap:8px;
+}
+.pj-bar .back:hover{color:var(--flame)}
+.pj-bar .brand{
+  font-family:var(--font-display); text-transform:uppercase; font-size:20px; letter-spacing:.05em;
+  color:var(--flame); text-decoration:none;
+}
+.pj-bar .crumb{
+  margin-left:auto; font-family:var(--font-mono); font-size:12px; letter-spacing:.16em;
+  text-transform:uppercase; color:var(--ash);
+}
+
+/* ---------- hero (vertical phase 1) ---------- */
+.pj-hero{
+  min-height:100vh; box-sizing:border-box; display:flex; flex-direction:column; justify-content:center;
+  padding:96px 56px 64px; border-bottom:1px solid var(--line); position:relative; overflow:hidden;
+}
+.pj-hero .eyebrow{margin:0 0 18px}
+.pj-hero h1{
+  font-family:var(--font-display); text-transform:uppercase; line-height:.84; margin:0; color:var(--ink);
+  font-size:clamp(52px,9vw,128px);
+}
+.pj-hero h1 .pop{color:var(--flame)}
+.pj-lede{
+  font-family:var(--font-body); font-weight:600; color:var(--ink-2);
+  font-size:clamp(18px,2.2vw,24px); max-width:54ch; margin:22px 0 0;
+}
+.pj-cover{
+  position:relative; margin-top:38px; width:100%; height:42vh; min-height:280px;
+  border-radius:var(--r2); overflow:hidden; border:1px solid var(--line); background:var(--surface);
+}
+
+/* ---------- pinned horizontal phase ---------- */
+.pin-wrap{ position:relative; height:calc(var(--panels, 4) * 100vh); }
+.pin-sticky{
+  position:sticky; top:0; height:100vh; overflow:hidden; background:var(--night);
+}
+.pin-track{ display:flex; height:100%; will-change:transform; }
+.pin-panel{
+  flex:0 0 100vw; height:100%; box-sizing:border-box; padding:0; border:none;
+  display:flex; align-items:center; justify-content:center;
+}
+
+/* intro panel (text on the dark stage) */
+.pp-intro{ color:var(--paper); }
+.pin-intro{ max-width:min(680px, 80vw); padding:0 48px; }
+.pin-intro .k{font-family:var(--font-mono); font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--flame)}
+.pin-intro h2{
+  font-family:var(--font-display); text-transform:uppercase; line-height:.9; color:var(--paper);
+  font-size:clamp(44px,7vw,92px); margin:14px 0 0;
+}
+.pin-intro p{color:#c9c3b6; font-size:18px; max-width:46ch; margin:18px 0 0}
+
+/* image panels */
+.pin-card{
+  position:relative; width:min(64vw, 860px); height:74vh; border-radius:var(--r2); overflow:hidden;
+  border:1px solid rgba(255,255,255,.16); background:var(--surface);
+  box-shadow:0 30px 60px -30px rgba(0,0,0,.6);
+}
+.pin-card image-slot{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+.pin-cap{
+  position:absolute; left:0; right:0; bottom:0; padding:22px 26px; z-index:2;
+  background:linear-gradient(180deg, transparent, rgba(19,22,44,.86)); color:#fff;
+}
+.pin-cap .k{font-family:var(--font-mono); font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:#ffb59f}
+.pin-cap h3{font-family:var(--font-body); font-weight:800; font-size:22px; line-height:1.1; margin:6px 0 0; color:#fff}
+
+/* ---------- vertical detail phase 3 ---------- */
+.pj-v{
+  box-sizing:border-box; padding:96px 56px; border-bottom:1px solid var(--line);
+  display:grid; grid-template-columns:1fr 1fr; gap:52px; align-items:center;
+}
+.pj-v.alt{ background:var(--surface); }
+.pj-v.alt .pj-v-text{ order:2; }
+.pj-v .num{font-family:var(--font-mono); color:var(--ash); font-size:13px; letter-spacing:.2em}
+.pj-v h2{
+  font-family:var(--font-display); text-transform:uppercase; color:var(--ink);
+  font-size:clamp(34px,5vw,64px); line-height:.92; margin:10px 0 16px;
+}
+.pj-v p{color:var(--ink-2); font-size:17px; margin:0 0 14px; max-width:46ch}
+.pj-v-media{
+  position:relative; width:100%; height:380px; border-radius:var(--r2); overflow:hidden;
+  border:1px solid var(--line); background:var(--surface);
+}
+.pj-v-media image-slot{ position:absolute; inset:0; width:100%; height:100%; display:block; }
+
+/* ---------- footer ---------- */
+.pj-foot{
+  background:var(--night); color:var(--paper); padding:56px;
+  display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap;
+}
+.pj-foot a{font-family:var(--font-mono); font-size:13px; letter-spacing:.12em; text-transform:uppercase; text-decoration:none}
+.pj-foot .back{color:#8d8aa0}
+.pj-foot .back:hover{color:var(--paper)}
+.pj-foot .next{
+  color:var(--paper); font-family:var(--font-display); text-transform:uppercase; letter-spacing:.04em;
+  font-size:clamp(22px,4vw,40px);
+}
+.pj-foot .next:hover{color:var(--flame)}
+
+/* ---------- connector line ----------
+   One continuous path threading the placeholders. A faint full route
+   (.con-track) hints where it goes; a bright flame "comet" segment
+   (.con-live) plus a glowing node (.con-node) travel along it, driven by
+   scroll. The path runs vertical → rounded corner → horizontal → rounded
+   corner → vertical, so it curves at each direction change. Fixed to the
+   viewport and pointer-events:none, so it never blocks dropping images. */
+.pj-connector{
+  position:fixed; inset:0; width:100vw; height:100vh; z-index:120; pointer-events:none; overflow:visible;
+}
+.con-track{ fill:none; stroke:rgba(242,73,28,.12); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+.con-live{
+  fill:none; stroke:var(--flame); stroke-width:3; stroke-linecap:round; stroke-linejoin:round;
+  filter:drop-shadow(0 0 6px rgba(242,73,28,.55));
+}
+.con-node{ fill:var(--flame); filter:drop-shadow(0 0 9px rgba(242,73,28,.85)); }
+body.no-pin .pj-connector{ display:none; }
+@media (prefers-reduced-motion: reduce){ .pj-connector{ display:none; } }
+
+/* ---------- fallback: no pinning (small screens / reduced motion) ----------
+   The pinned pan needs a tall scroll budget and a mouse; on touch / reduced
+   motion we degrade to a normal swipeable horizontal carousel. */
+body.no-pin .pin-wrap{ height:auto !important; }
+body.no-pin .pin-sticky{
+  position:static; height:auto; overflow-x:auto; -webkit-overflow-scrolling:touch;
+  scroll-snap-type:x mandatory;
+}
+body.no-pin .pin-track{ transform:none !important; }
+body.no-pin .pin-panel{ flex:0 0 88vw; min-height:64vh; scroll-snap-align:center; }
+body.no-pin .pin-card{ width:100%; height:60vh; }
+
+@media (max-width:760px){
+  .pj-hero{ padding:88px 24px 48px; }
+  .pj-v{ grid-template-columns:1fr; gap:28px; padding:64px 24px; }
+  .pj-v.alt .pj-v-text{ order:0; }
+  .pj-v-media{ height:300px; }
+  .pj-foot{ padding:40px 24px; }
+  .pin-intro{ padding:0 24px; }
+}

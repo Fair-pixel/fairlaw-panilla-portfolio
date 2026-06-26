@@ -1,0 +1,8 @@
+# image-slot drop persistence (local only, not part of the site source)
+.image-slots.state.json
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log

@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fairlaw Panilla — Portfolio</title>
+<meta name="description" content="General Back Office VA — turning high-volume data into clean, reliable, fast operations.">
+<link rel="stylesheet" href="./styles.css">
+<style>
+  html,body{margin:0;padding:0}
+  @keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  @media(max-width:860px){
+    #app{grid-template-columns:1fr !important}
+    #appSidebar{
+      position:fixed !important; top:0; left:0; z-index:260;
+      width:min(84vw,300px); height:100vh !important;
+      transform:translateX(-104%); transition:transform .32s var(--ease-slam);
+      border-right:1px solid var(--line); box-shadow:0 0 46px rgba(11,9,22,.32);
+    }
+    #app[data-menu="open"] #appSidebar{transform:translateX(0)}
+    #app[data-ready="1"] #menuBtn{display:flex}
+    #menuScrim{display:block}
+    #app[data-menu="open"] #menuScrim{opacity:1; pointer-events:auto}
+    #app section{padding-left:24px !important; padding-right:24px !important}
+  }
+  /* mobile nav drawer toggle */
+  #menuBtn{display:none; position:fixed; top:16px; left:16px; z-index:265;
+    width:46px; height:46px; padding:0; border:2px solid var(--ink); border-radius:12px;
+    background:var(--surface); cursor:pointer; flex-direction:column; align-items:center; justify-content:center; gap:5px;
+    box-shadow:0 8px 22px -12px rgba(11,9,22,.6)}
+  #menuBtn span{display:block; width:22px; height:2.5px; background:var(--ink); border-radius:2px;
+    transition:transform .28s var(--ease-snap), opacity .18s}
+  #app[data-menu="open"] #menuBtn span:nth-child(1){transform:translateY(7.5px) rotate(45deg)}
+  #app[data-menu="open"] #menuBtn span:nth-child(2){opacity:0}
+  #app[data-menu="open"] #menuBtn span:nth-child(3){transform:translateY(-7.5px) rotate(-45deg)}
+  #menuScrim{display:none; position:fixed; inset:0; z-index:255; background:rgba(11,9,22,.5);
+    opacity:0; pointer-events:none; transition:opacity .3s var(--ease-snap)}
+  /* keep footer letters readable in dark mode (--paper remaps to dark indigo) */
+  html[data-theme="dark"] .foot-sys{color:#efe9de}
+  html[data-theme="dark"] .foot-sys .foot-col a{color:#efe9de}
+  html[data-theme="dark"] .foot-sys .wordmark{
+    color:#efe9de;
+    text-shadow:-1.5px -1.5px 0 #fff,1.5px -1.5px 0 #fff,-1.5px 1.5px 0 #fff,1.5px 1.5px 0 #fff,0 2px 14px rgba(0,0,0,.45);
+  }
+  /* keep colored highlight panels readable in dark mode */
+  html[data-theme="dark"] .hscroll .hp1,
+  html[data-theme="dark"] .hscroll .hp2,
+  html[data-theme="dark"] .hscroll .hp3{color:#fbf7ef}
+  /* intro headline: solid by default, animated only on cursor hover; keep readable in dark mode */
+  html[data-theme="dark"] #introScreen h1{
+    color:#efe9de !important;
+    text-shadow:-1.6px -1.6px 0 #efe9de,1.6px -1.6px 0 #efe9de,-1.6px 1.6px 0 #efe9de,1.6px 1.6px 0 #efe9de,0 6px 34px rgba(0,0,0,.5) !important;
+  }
+
+  /* ---- "pointer highlights my name" demo (hero H1) ---- */
+  /* amankumar.ai-style highlighter pen: a translucent flame marker wipes in
+     behind each word and the text stays its own colour, reading through the
+     band (no inverted white block). Alpha-composited so it works on the cream
+     ground in light mode and the indigo ground in dark mode. */
+  .hl-name .word{
+    position:relative; isolation:isolate; display:inline-block; padding:0 .05em;
+  }
+  .hl-name .word-flame{color:var(--flame)}
+  /* marker is a pseudo-element clipped to each word's OWN box, so the two
+     tightly stacked lines can never bleed into a doubled (darker) band.
+     isolation:isolate keeps the z-index:-1 marker behind the text but inside
+     the word, never behind the page. */
+  .hl-name .word::before{
+    content:""; position:absolute; left:0; right:0; top:15%; bottom:13%; z-index:-1;
+    background:rgba(242,73,28,.30); border-radius:5px;
+    transform:scaleX(0); transform-origin:left;
+    transition:transform .45s var(--ease-slam);
+  }
+  .hl-name:hover .word::before,
+  .hl-name.is-highlit .word::before{transform:scaleX(1)}        /* marker swipe, text reads through */
+  .hl-name:hover .word-flame::before,
+  .hl-name.is-highlit .word-flame::before{transition-delay:.16s} /* left-to-right sweep */
+
+  /* the fake pointer — night fill + cream outline so it shows in light AND dark mode */
+  .demo-cursor{position:absolute; left:0; top:0; z-index:6; pointer-events:none; will-change:transform}
+  .demo-cursor .cur-inner{display:block; transition:transform .16s var(--ease-snap);
+    filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+  .demo-cursor.is-press .cur-inner{transform:scale(.82)} /* press feedback on "click" */
+  .demo-cursor .cur-ring{position:absolute; left:4px; top:4px; width:10px; height:10px;
+    border:2px solid var(--flame); border-radius:50%; opacity:0; transform:scale(.4)}
+  .demo-cursor.is-press .cur-ring{animation:cur-ripple .5s var(--ease-snap)} /* one-shot click ripple */
+  @keyframes cur-ripple{0%{opacity:.85; transform:scale(.4)}100%{opacity:0; transform:scale(2.6)}}
+</style>
+</head>
+<body>
+
+<div id="app" data-screen-label="Portfolio" data-menu="closed" style="display:grid; grid-template-columns:272px 1fr; min-height:100vh; background:var(--paper)">
+
+  <button id="menuBtn" type="button" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+  <div id="menuScrim"></div>
+
+  <aside id="appSidebar" style="position:sticky; top:0; align-self:start; height:100vh; display:flex; flex-direction:column; gap:24px; padding:32px 24px; background:var(--paper); border-right:1px solid var(--line); overflow:auto">
+    <div class="shell-id" style="flex-direction:column; align-items:flex-start; gap:14px">
+      <image-slot id="profile-pic" src="assets/profile.jpeg" shape="rounded" radius="22" placeholder="Drop photo" style="width:208px; height:208px; display:block; border:3px solid var(--ink); border-radius:22px; overflow:hidden; flex:none"></image-slot>
+      <div style="min-width:0">
+        <div class="shell-name" style="font-size:19px; line-height:1.15; white-space:nowrap">Fairlaw Panilla</div>
+        <div class="shell-role" style="margin-top:4px; white-space:nowrap">&rsaquo; <span id="roleType">General VA</span><span class="caret">|</span></div>
+      </div>
+    </div>
+    <nav class="shell-nav">
+      <a href="#top" data-spy="top" aria-current="page"><span class="dot"></span> Home</a>
+      <a href="#bio" data-spy="bio"><span class="dot"></span> Bio</a>
+      <a href="#experience" data-spy="experience"><span class="dot"></span> Experience</a>
+      <a href="#highlights" data-spy="highlights"><span class="dot"></span> Highlights</a>
+      <a href="#projects" data-spy="projects"><span class="dot"></span> Projects</a>
+      <a href="#skills" data-spy="skills"><span class="dot"></span> Skills</a>
+      <a href="#tools" data-spy="tools"><span class="dot"></span> Tools</a>
+      <a href="#education" data-spy="education"><span class="dot"></span> Education</a>
+    </nav>
+    <div style="margin-top:auto; display:flex; flex-direction:column; gap:10px">
+      <span class="eyebrow" style="margin:0">Résumé</span>
+      <a class="btn btn-primary btn-sm" href="assets/ARCA-Program-Resume.pdf" target="_blank" rel="noopener" download="ARCA-Program-Resume.pdf" style="justify-content:center; align-self:flex-start">Download CV <span class="arw">&darr;</span></a>
+      <span style="font-family:var(--font-mono); font-size:11px; color:var(--ash); letter-spacing:.08em">PDF · always available</span>
+    </div>
+  </aside>
+
+  <main style="min-width:0">
+
+    <section id="top" style="padding:72px 56px 56px; border-bottom:1px solid var(--line); position:relative; overflow:hidden">
+      <p class="eyebrow">Portfolio — 2026</p>
+      <h1 class="hl-name" style="font-size:clamp(56px,9vw,128px); text-transform:uppercase; line-height:.84; color:var(--ink); margin:0"><span class="word">Fairlaw</span><br><span class="word word-flame">Panilla</span></h1>
+      <p class="lede" style="font-weight:600; max-width:46ch">General Back Office VA — turning high-volume data into clean, reliable, fast operations.</p>
+      <div style="display:flex; flex-wrap:wrap; gap:14px; margin-top:40px">
+        <div style="border:2px solid var(--ink); border-radius:6px; padding:16px 20px; min-width:148px; background:var(--surface)"><div style="font-family:var(--font-display); font-size:46px; line-height:.9; color:var(--cobalt)">2,000+</div><div style="font-family:var(--font-mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--ash); margin-top:6px">records / month</div></div>
+        <div style="border:2px solid var(--ink); border-radius:6px; padding:16px 20px; min-width:148px; background:var(--surface)"><div style="font-family:var(--font-display); font-size:46px; line-height:.9; color:var(--flame)">95%</div><div style="font-family:var(--font-mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--ash); margin-top:6px">CSAT rating</div></div>
+        <div style="border:2px solid var(--ink); border-radius:6px; padding:16px 20px; min-width:148px; background:var(--surface)"><div style="font-family:var(--font-display); font-size:46px; line-height:.9; color:var(--cobalt)">100%</div><div style="font-family:var(--font-mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--ash); margin-top:6px">fewer discrepancies</div></div>
+        <div style="border:2px solid var(--ink); border-radius:6px; padding:16px 20px; min-width:148px; background:var(--surface)"><div style="font-family:var(--font-display); font-size:46px; line-height:.9; color:var(--flame)">800</div><div style="font-family:var(--font-mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--ash); margin-top:6px">leads / day</div></div>
+      </div>
+    </section>
+
+    <section id="bio" style="padding:72px 56px">
+      <div class="section-head" style="margin-bottom:28px"><span class="num">01 — Bio</span><h2>Who I am</h2></div>
+      <p class="lede" style="max-width:64ch; margin-top:0; font-size:22px">Detail-oriented professional with experience in customer service, data management, and administrative support. Skilled in handling high-volume information, maintaining accurate records, and supporting efficient day-to-day operations.</p>
+      <p style="max-width:64ch; color:var(--ink-2); font-size:17px">Known for being organized, tech-savvy, and quick to learn new tools — with a strong commitment to accuracy, reliability, and continuous improvement.</p>
+    </section>
+
+    <section id="experience" style="padding:72px 56px; background:var(--surface)">
+      <div class="section-head"><span class="num">02 — Experience</span><h2>Where I've worked</h2></div>
+      <div style="display:flex; flex-direction:column; gap:20px">
+
+        <article class="card">
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; align-items:baseline">
+            <span class="k">Paragon Properties</span>
+            <span style="font-family:var(--font-mono); font-size:12px; color:var(--ash); letter-spacing:.04em">Mar 2025 — Mar 2026</span>
+          </div>
+          <h3 style="font-family:var(--font-body); font-weight:800; font-size:23px; line-height:1.1; margin:10px 0 2px; color:var(--ink)">Data Entry Specialist</h3>
+          <ul style="margin:0; padding-left:18px; color:var(--ink-2); font-size:15px; display:flex; flex-direction:column; gap:7px">
+            <li>Entered, updated and verified property listings, client records and transaction details in Salesforce — ensuring integrity across 2,000+ records monthly.</li>
+            <li>Cut data discrepancies by 100% through systematic review and correction of errors, inconsistencies and missing information.</li>
+            <li>Structured and organized CRM databases of clients, leads and prospects to enable efficient outreach.</li>
+            <li>Verified pricing, features and availability in property management systems to support market research.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; align-items:baseline">
+            <span class="k">Temu</span>
+            <span style="font-family:var(--font-mono); font-size:12px; color:var(--ash); letter-spacing:.04em">Jul 2024 — Mar 2025</span>
+          </div>
+          <h3 style="font-family:var(--font-body); font-weight:800; font-size:23px; line-height:1.1; margin:10px 0 2px; color:var(--ink)">Customer Support Representative</h3>
+          <ul style="margin:0; padding-left:18px; color:var(--ink-2); font-size:15px; display:flex; flex-direction:column; gap:7px">
+            <li>Responded promptly to inquiries across multiple channels, holding a 95% satisfaction rating.</li>
+            <li>Assisted participants with account access and survey instructions for smooth engagement in market studies.</li>
+            <li>Processed refund requests per company policy to maintain trust and compliance.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; align-items:baseline">
+            <span class="k">AT&amp;T — Cricket</span>
+            <span style="font-family:var(--font-mono); font-size:12px; color:var(--ash); letter-spacing:.04em">Jul 2024 — Mar 2025</span>
+          </div>
+          <h3 style="font-family:var(--font-body); font-weight:800; font-size:23px; line-height:1.1; margin:10px 0 2px; color:var(--ink)">Customer Service Representative</h3>
+          <ul style="margin:0; padding-left:18px; color:var(--ink-2); font-size:15px; display:flex; flex-direction:column; gap:7px">
+            <li>Assisted with payments and kept accounts current and in good standing.</li>
+            <li>Delivered technical support, basic troubleshooting and tower inspection requests.</li>
+            <li>Provided chargeback assistance while delivering excellent customer service.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; align-items:baseline">
+            <span class="k">Exverus</span>
+            <span style="font-family:var(--font-mono); font-size:12px; color:var(--ash); letter-spacing:.04em">Jan 2026 — Mar 2026</span>
+          </div>
+          <h3 style="font-family:var(--font-body); font-weight:800; font-size:23px; line-height:1.1; margin:10px 0 2px; color:var(--ink)">Email Support Operations</h3>
+          <ul style="margin:0; padding-left:18px; color:var(--ink-2); font-size:15px; display:flex; flex-direction:column; gap:7px">
+            <li>Emailed leads and potential business clients to promote the client's business.</li>
+            <li>Sent 800 leads per shift across all communication platforms — the fastest among all workers while maintaining quality.</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; align-items:baseline">
+            <span class="k">American Home Heat</span>
+            <span style="font-family:var(--font-mono); font-size:12px; color:var(--ash); letter-spacing:.04em">Jan 2026 — Mar 2026</span>
+          </div>
+          <h3 style="font-family:var(--font-body); font-weight:800; font-size:23px; line-height:1.1; margin:10px 0 2px; color:var(--ink)">Shopify Product Listing</h3>
+          <ul style="margin:0; padding-left:18px; color:var(--ink-2); font-size:15px; display:flex; flex-direction:column; gap:7px">
+            <li>Listed detailed product descriptions, quantities and variations so customers stay well informed.</li>
+            <li>Managed inventory, SKUs and product weights to maintain store integrity.</li>
+            <li>Set prices through market and competitor research to gain an edge in the market.</li>
+          </ul>
+        </article>
+
+      </div>
+    </section>
+
+    <section id="highlights" style="padding:72px 56px">
+      <div class="section-head" style="margin-bottom:20px"><span class="num">03 — Highlights</span><h2>Selected impact</h2></div>
+      <p style="font-family:var(--font-mono); font-size:12px; color:var(--ash); margin:0 0 6px; letter-spacing:.08em">Scroll sideways — the marker tracks your progress &rarr;</p>
+      <div style="position:relative; height:44px; margin:6px 0 16px">
+        <div style="position:absolute; left:0; right:0; top:50%; height:3px; background:var(--line); border-radius:999px; transform:translateY(-50%)"></div>
+        <div id="guideToken" style="position:absolute; top:50%; left:5%; transform:translate(-50%,-50%); transition:left .12s linear; z-index:2">
+          <div style="width:40px; height:40px; background:var(--flame); border-radius:11px; display:grid; place-items:center; box-shadow:0 8px 18px -6px rgba(242,73,28,.7); transform:rotate(45deg)">
+            <span style="transform:rotate(-45deg); color:var(--surface); font-weight:800; font-size:20px; line-height:1">&rsaquo;</span>
+          </div>
+        </div>
+      </div>
+      <div class="hscroll" id="highlightsScroll">
+        <div class="hpanel hp1"><span class="n">01 — Data integrity</span><h4>100%<br>fewer errors</h4></div>
+        <div class="hpanel hp2"><span class="n">02 — Support</span><h4>95%<br>CSAT</h4></div>
+        <div class="hpanel hp3"><span class="n">03 — Outreach</span><h4>800<br>leads / day</h4></div>
+        <div class="hpanel hp4"><span class="n">04 — Case study</span><h4>Coming<br>soon</h4></div>
+      </div>
+    </section>
+
+    <section id="projects" style="padding:72px 56px; background:var(--surface)">
+      <div class="section-head" style="margin-bottom:20px"><span class="num">04 — Projects</span><h2>Selected work</h2></div>
+      <p style="font-family:var(--font-mono); font-size:12px; color:var(--ash); margin:0 0 6px; letter-spacing:.08em">Scroll sideways to browse projects &rarr;</p>
+      <div style="position:relative; height:44px; margin:6px 0 16px">
+        <div style="position:absolute; left:0; right:0; top:50%; height:3px; background:var(--line); border-radius:999px; transform:translateY(-50%)"></div>
+        <div id="projGuideToken" style="position:absolute; top:50%; left:5%; transform:translate(-50%,-50%); transition:left .12s linear; z-index:2">
+          <div style="width:40px; height:40px; background:var(--flame); border-radius:11px; display:grid; place-items:center; box-shadow:0 8px 18px -6px rgba(242,73,28,.7); transform:rotate(45deg)">
+            <span style="transform:rotate(-45deg); color:var(--surface); font-weight:800; font-size:20px; line-height:1">&rsaquo;</span>
+          </div>
+        </div>
+      </div>
+      <div class="hscroll" id="projectsScroll">
+
+        <article class="card" style="flex:0 0 300px; scroll-snap-align:start; padding:0; overflow:hidden; display:flex; flex-direction:column">
+          <image-slot id="project-1" placeholder=" " style="width:100%; height:180px; display:block; border-bottom:1px solid var(--line)"></image-slot>
+          <div style="padding:20px; display:flex; flex-direction:column; gap:8px; flex:1">
+            <span class="k">Project · 01</span>
+            <h3 style="font-family:var(--font-body); font-weight:800; font-size:20px; line-height:1.1; margin:0; color:var(--ink)">Project One</h3>
+            <a class="btn-link" href="project-1.html" style="margin-top:auto; font-weight:800; font-size:13px; color:var(--ink); text-decoration:none; align-self:flex-start">View project &rarr;</a>
+          </div>
+        </article>
+
+        <article class="card" style="flex:0 0 300px; scroll-snap-align:start; padding:0; overflow:hidden; display:flex; flex-direction:column">
+          <image-slot id="project-2" placeholder=" " style="width:100%; height:180px; display:block; border-bottom:1px solid var(--line)"></image-slot>
+          <div style="padding:20px; display:flex; flex-direction:column; gap:8px; flex:1">
+            <span class="k">Project · 02</span>
+            <h3 style="font-family:var(--font-body); font-weight:800; font-size:20px; line-height:1.1; margin:0; color:var(--ink)">Project Two</h3>
+            <a class="btn-link" href="project-2.html" style="margin-top:auto; font-weight:800; font-size:13px; color:var(--ink); text-decoration:none; align-self:flex-start">View project &rarr;</a>
+          </div>
+        </article>
+
+        <article class="card" style="flex:0 0 300px; scroll-snap-align:start; padding:0; overflow:hidden; display:flex; flex-direction:column">
+          <image-slot id="project-3" placeholder=" " style="width:100%; height:180px; display:block; border-bottom:1px solid var(--line)"></image-slot>
+          <div style="padding:20px; display:flex; flex-direction:column; gap:8px; flex:1">
+            <span class="k">Project · 03</span>
+            <h3 style="font-family:var(--font-body); font-weight:800; font-size:20px; line-height:1.1; margin:0; color:var(--ink)">Project Three</h3>
+            <a class="btn-link" href="project-3.html" style="margin-top:auto; font-weight:800; font-size:13px; color:var(--ink); text-decoration:none; align-self:flex-start">View project &rarr;</a>
+          </div>
+        </article>
+
+        <article class="card" style="flex:0 0 300px; scroll-snap-align:start; padding:0; overflow:hidden; display:flex; flex-direction:column">
+          <image-slot id="project-4" placeholder=" " style="width:100%; height:180px; display:block; border-bottom:1px solid var(--line)"></image-slot>
+          <div style="padding:20px; display:flex; flex-direction:column; gap:8px; flex:1">
+            <span class="k">Project · 04</span>
+            <h3 style="font-family:var(--font-body); font-weight:800; font-size:20px; line-height:1.1; margin:0; color:var(--ink)">Project Four</h3>
+            <a class="btn-link" href="project-4.html" style="margin-top:auto; font-weight:800; font-size:13px; color:var(--ink); text-decoration:none; align-self:flex-start">View project &rarr;</a>
+          </div>
+        </article>
+
+        <article class="card" style="flex:0 0 300px; scroll-snap-align:start; padding:0; overflow:hidden; display:flex; flex-direction:column">
+          <image-slot id="project-5" placeholder=" " style="width:100%; height:180px; display:block; border-bottom:1px solid var(--line)"></image-slot>
+          <div style="padding:20px; display:flex; flex-direction:column; gap:8px; flex:1">
+            <span class="k">Project · 05</span>
+            <h3 style="font-family:var(--font-body); font-weight:800; font-size:20px; line-height:1.1; margin:0; color:var(--ink)">Project Five</h3>
+            <a class="btn-link" href="project-5.html" style="margin-top:auto; font-weight:800; font-size:13px; color:var(--ink); text-decoration:none; align-self:flex-start">View project &rarr;</a>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <section id="skills" style="padding:72px 56px">
+      <div class="section-head"><span class="num">05 — Skills</span><h2>What I do</h2></div>
+      <div style="display:flex; flex-wrap:wrap; gap:12px">
+        <span style="font-family:var(--font-body); font-weight:700; font-size:15px; border:2px solid var(--ink); border-radius:999px; padding:10px 20px; color:var(--ink); background:var(--paper)">Data Management</span>
+        <span style="font-family:var(--font-body); font-weight:700; font-size:15px; border:2px solid var(--ink); border-radius:999px; padding:10px 20px; color:var(--ink); background:var(--paper)">Customer Service</span>
+        <span style="font-family:var(--font-body); font-weight:700; font-size:15px; border:2px solid var(--ink); border-radius:999px; padding:10px 20px; color:var(--ink); background:var(--paper)">Administrative Support</span>
+        <span style="font-family:var(--font-body); font-weight:700; font-size:15px; border:2px solid var(--ink); border-radius:999px; padding:10px 20px; color:var(--ink); background:var(--paper)">Record Keeping</span>
+        <span style="font-family:var(--font-body); font-weight:700; font-size:15px; border:2px solid var(--ink); border-radius:999px; padding:10px 20px; color:var(--ink); background:var(--paper)">CRM Administration</span>
+        <span style="font-family:var(--font-body); font-weight:700; font-size:15px; border:2px solid var(--ink); border-radius:999px; padding:10px 20px; color:var(--ink); background:var(--paper)">Email Operations</span>
+        <span style="font-family:var(--font-body); font-weight:700; font-size:15px; border:2px solid var(--ink); border-radius:999px; padding:10px 20px; color:var(--ink); background:var(--paper)">Product Listing</span>
+        <span style="font-family:var(--font-body); font-weight:700; font-size:15px; border:2px solid var(--ink); border-radius:999px; padding:10px 20px; color:var(--ink); background:var(--paper)">Market Research</span>
+        <span style="font-family:var(--font-body); font-weight:700; font-size:15px; border:2px solid var(--ink); border-radius:999px; padding:10px 20px; color:var(--ink); background:var(--paper)">Quality Assurance</span>
+      </div>
+    </section>
+
+    <section id="tools" style="padding:72px 56px; background:var(--surface)">
+      <div class="section-head"><span class="num">06 — Tools</span><h2>My stack</h2></div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:14px">
+        <div style="display:flex; align-items:center; gap:12px; border:1px solid var(--line); border-radius:12px; padding:16px 18px; background:var(--surface)"><span style="width:11px; height:11px; background:var(--flame); border-radius:2px; flex:none"></span><span style="font-weight:700; color:var(--ink)">Salesforce CRM</span></div>
+        <div style="display:flex; align-items:center; gap:12px; border:1px solid var(--line); border-radius:12px; padding:16px 18px; background:var(--surface)"><span style="width:11px; height:11px; background:var(--flame); border-radius:2px; flex:none"></span><span style="font-weight:700; color:var(--ink)">Google Workspace</span></div>
+        <div style="display:flex; align-items:center; gap:12px; border:1px solid var(--line); border-radius:12px; padding:16px 18px; background:var(--surface)"><span style="width:11px; height:11px; background:var(--flame); border-radius:2px; flex:none"></span><span style="font-weight:700; color:var(--ink)">Microsoft Office</span></div>
+        <div style="display:flex; align-items:center; gap:12px; border:1px solid var(--line); border-radius:12px; padding:16px 18px; background:var(--surface)"><span style="width:11px; height:11px; background:var(--flame); border-radius:2px; flex:none"></span><span style="font-weight:700; color:var(--ink)">Claude</span></div>
+        <div style="display:flex; align-items:center; gap:12px; border:1px solid var(--line); border-radius:12px; padding:16px 18px; background:var(--surface)"><span style="width:11px; height:11px; background:var(--flame); border-radius:2px; flex:none"></span><span style="font-weight:700; color:var(--ink)">ChatGPT</span></div>
+        <div style="display:flex; align-items:center; gap:12px; border:1px solid var(--line); border-radius:12px; padding:16px 18px; background:var(--surface)"><span style="width:11px; height:11px; background:var(--flame); border-radius:2px; flex:none"></span><span style="font-weight:700; color:var(--ink)">Slack</span></div>
+        <div style="display:flex; align-items:center; gap:12px; border:1px solid var(--line); border-radius:12px; padding:16px 18px; background:var(--surface)"><span style="width:11px; height:11px; background:var(--flame); border-radius:2px; flex:none"></span><span style="font-weight:700; color:var(--ink)">WhatsApp</span></div>
+        <div style="display:flex; align-items:center; gap:12px; border:1px solid var(--line); border-radius:12px; padding:16px 18px; background:var(--surface)"><span style="width:11px; height:11px; background:var(--flame); border-radius:2px; flex:none"></span><span style="font-weight:700; color:var(--ink)">Canva</span></div>
+      </div>
+    </section>
+
+    <section id="education" style="padding:72px 56px">
+      <div class="section-head"><span class="num">07 — Education</span><h2>Where I studied</h2></div>
+      <article class="card">
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; align-items:baseline">
+          <span class="k">Graduate</span>
+          <span style="font-family:var(--font-mono); font-size:12px; color:var(--ash); letter-spacing:.04em">2019 — 2024</span>
+        </div>
+        <h3 style="font-family:var(--font-body); font-weight:800; font-size:23px; line-height:1.1; margin:10px 0 2px; color:var(--ink)">Bachelor of Science in Computer Engineering</h3>
+        <p style="margin:6px 0 0; color:var(--ink-2); font-size:15px">Graduate — Bachelor of Science in Computer Engineering.</p>
+      </article>
+    </section>
+
+    <footer class="foot-sys" style="border-top:2px solid var(--ink)">
+      <div class="foot-top">
+        <div class="wordmark">Fairlaw<br><span class="pop">Panilla.</span></div>
+        <div class="foot-cols">
+          <div class="foot-col"><h4>Index</h4><a href="#bio">Bio</a><a href="#experience">Experience</a><a href="#highlights">Highlights</a><a href="#skills">Skills</a><a href="#tools">Tools</a></div>
+          <div class="foot-col"><h4>Résumé</h4><a href="assets/Fairlaw-Panilla-Resume.pdf" target="_blank" rel="noopener" download>Download CV &darr;</a></div>
+        </div>
+      </div>
+      <div class="foot-rule"></div>
+      <div class="foot-meta"><span>Portfolio — 2026</span><span>Anton / Hanken / Space Mono</span><a href="#top" style="color:#8d8aa0; text-decoration:none">Back to top &uarr;</a></div>
+      <div class="foot-rule"></div>
+      <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding-top:6px">
+        <span style="font-family:var(--font-mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#8d8aa0">Arca logo</span>
+        <a href="https://arca.ph" target="_blank" rel="noopener" aria-label="Visit Arca.ph" style="display:block; line-height:0">
+          <image-slot id="arca-logo" src="assets/arca-logo.png" fit="contain" placeholder="Drop Arca logo" shape="rounded" radius="8" style="width:70px; height:58px; display:block; overflow:hidden; border-radius:8px"></image-slot>
+        </a>
+        <span style="font-family:var(--font-display); text-transform:uppercase; font-size:clamp(20px,3vw,30px); color:#efe9de; line-height:1">Made for <a href="https://arca.ph" target="_blank" rel="noopener" style="color:var(--flame); text-decoration:none">Arca.ph</a></span>
+      </div>
+    </footer>
+
+  </main>
+</div>
+
+<button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle dark mode" style="left:auto; right:24px; top:16px; bottom:auto; transform:none">
+  <span id="themeLabel">Light</span>
+  <span class="track"><span class="knob"></span></span>
+</button>
+
+<div id="introScreen" class="grain" data-screen-label="Intro" style="position:fixed; inset:0; z-index:250; background:var(--night); color:var(--paper); display:flex; flex-direction:column; justify-content:center; overflow:hidden; opacity:1; transition:opacity .6s var(--ease-slam)">
+  <div style="position:absolute; right:-8%; bottom:-12%; width:64vw; height:64vw; background:radial-gradient(circle at 30% 30%, rgba(242,73,28,.22), transparent 60%); z-index:0"></div>
+  <div style="position:absolute; left:-10%; top:-20%; width:48vw; height:48vw; background:radial-gradient(circle at 60% 60%, rgba(30,55,216,.32), transparent 62%); z-index:0"></div>
+  <div style="position:absolute; right:26px; top:50%; transform:translateY(-50%); writing-mode:vertical-rl; font-family:var(--font-mono); font-size:12px; letter-spacing:.3em; text-transform:uppercase; color:#8d8aa0; z-index:2">Portfolio · 2026</div>
+  <div style="position:relative; z-index:2; padding:0 7vw; max-width:1100px">
+    <p class="eyebrow" style="color:var(--flame)">General Back Office VA</p>
+    <h1 id="introH1" style="font-size:clamp(60px,15vw,200px); text-transform:uppercase; line-height:.82; color:var(--paper); margin:8px 0 0; cursor:pointer; text-shadow:-1.5px -1.5px 0 rgba(11,9,22,.6),1.5px -1.5px 0 rgba(11,9,22,.6),-1.5px 1.5px 0 rgba(11,9,22,.6),1.5px 1.5px 0 rgba(11,9,22,.6),0 6px 34px rgba(0,0,0,.42)">Hi, I am<br><span style="color:var(--flame)">Fair.</span></h1>
+    <p style="font-size:clamp(17px,2.2vw,22px); color:#c9c3b6; max-width:46ch; margin:28px 0 0; font-weight:500">Data, support and back-office work — done with accuracy, speed and zero excuses.</p>
+    <div style="margin-top:40px; display:flex; gap:16px; flex-wrap:wrap; align-items:center">
+      <button class="btn btn-primary btn-lg" id="introProceed" type="button">More about me <span class="arw">&rarr;</span></button>
+    </div>
+  </div>
+  <div style="position:absolute; left:0; right:0; bottom:0; z-index:2; background:var(--flame); overflow:hidden; padding:11px 0">
+    <div style="display:inline-flex; white-space:nowrap; animation:marquee 24s linear infinite; font-family:var(--font-display); text-transform:uppercase; font-size:22px; letter-spacing:.04em; color:var(--surface)">
+      <span>Accuracy · Reliability · Speed · Data · Support · Operations · Accuracy · Reliability · Speed · Data · Support · Operations · Accuracy · Reliability · Speed · Data · Support · Operations · &nbsp;</span>
+      <span>Accuracy · Reliability · Speed · Data · Support · Operations · Accuracy · Reliability · Speed · Data · Support · Operations · Accuracy · Reliability · Speed · Data · Support · Operations · &nbsp;</span>
+    </div>
+  </div>
+</div>
+
+<script src="./image-slot.js"></script>
+<script>
+/* ============================================================
+   Portfolio behaviour — ported from the Claude Design DCLogic
+   class to plain vanilla JS. Same handlers, same effects.
+   ============================================================ */
+(function () {
+  "use strict";
+
+  var typingTimer = null;
+  var spyObserver = null;
+  var highlightStarted = false;
+
+  function appEl() { return document.getElementById("app"); }
+
+  /* ---- mobile drawer ---- */
+  function toggleMenu() {
+    var a = appEl();
+    if (a) a.setAttribute("data-menu", a.getAttribute("data-menu") === "open" ? "closed" : "open");
+  }
+  function closeMenu() {
+    var a = appEl();
+    if (a) a.setAttribute("data-menu", "closed");
+  }
+
+  /* ---- intro dismiss ---- */
+  function proceed() {
+    document.body.style.overflow = "";
+    var el = document.getElementById("introScreen");
+    if (el) {
+      el.style.opacity = "0";
+      el.style.pointerEvents = "none";
+      setTimeout(function () { el.style.display = "none"; }, 650);
+    }
+    var app = appEl();
+    if (app) app.setAttribute("data-ready", "1");
+    window.scrollTo(0, 0);
+    startHighlight(); // begin the pointer-highlights-my-name demo once the hero is visible
+  }
+
+  /* ---- dark mode toggle (Wildcard B · hellodani.co) ---- */
+  function toggleTheme() {
+    var isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    document.documentElement.setAttribute("data-theme", isDark ? "light" : "dark");
+    var lbl = document.getElementById("themeLabel");
+    if (lbl) lbl.textContent = isDark ? "Light" : "Dark";
+  }
+
+  /* ---- horizontal-scroll progress markers (Scrolling · duyvenvoorde.nl) ---- */
+  function trackScroll(el, tokenId) {
+    var max = el.scrollWidth - el.clientWidth;
+    var pct = max > 0 ? el.scrollLeft / max : 0;
+    var token = document.getElementById(tokenId);
+    if (token) token.style.left = (5 + pct * 90) + "%";
+  }
+
+  /* ---- rotating role type (Baseline A · amankumar.ai) ---- */
+  function startTyping() {
+    var words = [
+      "General VA", "Data Integrity", "Customer Support", "Lead Outreach",
+      "Email Operations", "Product Listing", "Market Research",
+      "Record Keeping", "Quality Assurance"
+    ];
+    var i = 0;
+    function apply() {
+      var n = document.getElementById("roleType");
+      if (n) n.textContent = words[i];
+      i = (i + 1) % words.length;
+    }
+    apply();
+    typingTimer = setInterval(apply, 3000);
+  }
+
+  /* ---- scroll-spy nav highlight ---- */
+  function startSpy() {
+    setTimeout(function () {
+      var links = Array.prototype.slice.call(document.querySelectorAll("[data-spy]"));
+      var map = {};
+      links.forEach(function (l) { map[l.getAttribute("data-spy")] = l; });
+      spyObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) {
+            links.forEach(function (l) { l.removeAttribute("aria-current"); });
+            var m = map[en.target.id];
+            if (m) m.setAttribute("aria-current", "page");
+          }
+        });
+      }, { rootMargin: "-45% 0px -50% 0px" });
+      document.querySelectorAll("section[id]").forEach(function (s) { spyObserver.observe(s); });
+    }, 120);
+  }
+
+  /* ---- intro headline hover swap ----
+     Mouse into the words: "Hi, I am Fair." fades out cleanly and is replaced
+     by "Ready for you, Boss" in the same default font colours (headline tone
+     + flame accent word). Mouse out restores the original. Works in light and
+     dark mode because both texts inherit the h1's themed colour and the accent
+     span carries its own --flame inline colour. */
+  function introSwap() {
+    var h1 = document.getElementById("introH1");
+    if (!h1) return;
+    var DEFAULT_HTML = 'Hi, I am<br><span style="color:var(--flame)">Fair.</span>';
+    var HOVER_HTML = 'Ready for<br>you, <span style="color:var(--flame)">Boss</span>';
+    var FADE = 240; // ms — must match the opacity transition
+    h1.style.transition = "opacity " + FADE + "ms var(--ease-snap)";
+    var current = "default";
+    var timer = null;
+    function swap(state, html) {
+      if (current === state) return;       // already showing / heading there
+      current = state;
+      clearTimeout(timer);
+      h1.style.opacity = "0";              // fade the old words out cleanly
+      timer = setTimeout(function () {
+        h1.innerHTML = html;               // swap only once fully invisible
+        h1.style.opacity = "1";            // fade the new words in cleanly
+      }, FADE);
+    }
+    h1.addEventListener("mouseenter", function () { swap("hover", HOVER_HTML); });
+    h1.addEventListener("mouseleave", function () { swap("default", DEFAULT_HTML); });
+  }
+
+  /* ---- pointer-highlights-my-name demo on the hero H1 ----
+     A fake cursor glides onto the name, "clicks", and a flame highlighter
+     sweeps across it (text flips to cream). Then it clears and loops. The
+     real user can also just hover the name to trigger the same highlight. */
+  function startHighlight() {
+    if (highlightStarted) return;
+    highlightStarted = true;
+    var section = document.getElementById("top");
+    var h1 = section ? section.querySelector("h1.hl-name") : null;
+    if (!section || !h1) return;
+    // Respect reduced-motion: skip the auto cursor; CSS :hover still works.
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    var cursor = document.createElement("div");
+    cursor.className = "demo-cursor";
+    cursor.innerHTML =
+      '<span class="cur-inner">' +
+      '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">' +
+      '<path d="M4 2 L4 18.6 L8.3 14.6 L11.1 20.4 L13.5 19.3 L10.7 13.6 L16.2 13.6 Z" ' +
+      'fill="#13162c" stroke="#fbf7ef" stroke-width="1.4" stroke-linejoin="round"/>' +
+      '</svg></span><span class="cur-ring"></span>';
+    section.appendChild(cursor);
+
+    function place(x, y) { cursor.style.transform = "translate(" + x + "px," + y + "px)"; }
+
+    function cycle() {
+      var sr = section.getBoundingClientRect();
+      var nr = h1.getBoundingClientRect();
+      var tX = (nr.left - sr.left) + Math.min(nr.width * 0.45, 150); // over the name
+      var tY = (nr.top - sr.top) + Math.min(nr.height * 0.30, 52);
+      var sX = tX + 150, sY = tY + 120;                              // approach from lower-right
+
+      cursor.classList.remove("is-press");
+      cursor.style.transition = "none";
+      cursor.style.opacity = "0";
+      place(sX, sY);
+      // next frame: fade in and glide to the name
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          cursor.style.transition = "transform 1s var(--ease-snap), opacity .4s ease";
+          cursor.style.opacity = "1";
+          place(tX, tY);
+        });
+      });
+
+      setTimeout(function () { cursor.classList.add("is-press"); h1.classList.add("is-highlit"); }, 1050);
+      setTimeout(function () { cursor.classList.remove("is-press"); }, 1350);
+      setTimeout(function () {
+        h1.classList.remove("is-highlit");
+        cursor.style.transition = "transform .7s var(--ease-snap), opacity .5s ease";
+        cursor.style.opacity = "0";
+        place(sX, sY);
+      }, 3700);
+      setTimeout(cycle, 6800); // loop with a calm cadence
+    }
+    setTimeout(cycle, 500);
+  }
+
+  /* ---- mount ---- */
+  function mount() {
+    document.body.style.overflow = "hidden"; // intro overlay is up
+    startTyping();
+    startSpy();
+    setTimeout(introSwap, 60);
+
+    var menuBtn = document.getElementById("menuBtn");
+    if (menuBtn) menuBtn.addEventListener("click", toggleMenu);
+    var scrim = document.getElementById("menuScrim");
+    if (scrim) scrim.addEventListener("click", closeMenu);
+
+    var side = document.getElementById("appSidebar");
+    if (side) side.addEventListener("click", function (e) {
+      if (e.target.closest && e.target.closest('a[href^="#"]')) closeMenu();
+    });
+
+    var proceedBtn = document.getElementById("introProceed");
+    if (proceedBtn) proceedBtn.addEventListener("click", proceed);
+
+    var themeBtn = document.getElementById("themeToggle");
+    if (themeBtn) themeBtn.addEventListener("click", toggleTheme);
+
+    var hi = document.getElementById("highlightsScroll");
+    if (hi) hi.addEventListener("scroll", function () { trackScroll(hi, "guideToken"); });
+    var pr = document.getElementById("projectsScroll");
+    if (pr) pr.addEventListener("scroll", function () { trackScroll(pr, "projGuideToken"); });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mount);
+  } else {
+    mount();
+  }
+})();
+</script>
+</body>
+</html>

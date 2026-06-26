@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project 03 — Fairlaw Panilla</title>
+<meta name="description" content="Project 03 — Fairlaw Panilla portfolio.">
+<link rel="stylesheet" href="./styles.css">
+<link rel="stylesheet" href="./project.css">
+</head>
+<body class="pj-body">
+
+  <header class="pj-bar">
+    <a class="back" href="index.html#projects">&larr; Portfolio</a>
+    <a class="brand" href="index.html">Panilla.</a>
+    <span class="crumb">Project 03 / 05</span>
+  </header>
+
+  <!-- connector line: one continuous path threading the placeholders;
+       draws as you scroll and curves at each vertical<->horizontal turn -->
+  <svg class="pj-connector" id="pjConnector" aria-hidden="true">
+    <path class="con-track" id="pjConTrack" d=""></path>
+    <path class="con-live" id="pjConLive" d=""></path>
+    <circle class="con-node" id="pjConNode" r="7" cx="0" cy="0"></circle>
+  </svg>
+
+  <!-- PHASE 1 — vertical hero -->
+  <section class="pj-hero">
+    <p class="eyebrow">Selected work — 03</p>
+    <h1>Project<br><span class="pop">03</span></h1>
+  </section>
+
+  <!-- PHASE 2 — pinned horizontal pan -->
+  <div class="pin-wrap" style="--panels:4">
+    <div class="pin-sticky">
+      <div class="pin-track" id="pinTrack">
+        <section class="pin-panel pp-intro">
+          <div class="pin-intro">
+            <span class="k">Gallery</span>
+            <h2>Scroll to pan &rarr;</h2>
+            <p>Vertical scroll moves this gallery sideways — keep going and the page returns to vertical reading.</p>
+          </div>
+        </section>
+        <section class="pin-panel">
+          <div class="pin-card">
+            <image-slot id="p03-g1" placeholder=" "></image-slot>
+            <div class="pin-cap"><span class="k">01 — Snapshot</span><h3>Add a representative screen or photo.</h3></div>
+          </div>
+        </section>
+        <section class="pin-panel">
+          <div class="pin-card">
+            <image-slot id="p03-g2" placeholder=" "></image-slot>
+            <div class="pin-cap"><span class="k">02 — Detail</span><h3>Show a close-up of the work.</h3></div>
+          </div>
+        </section>
+        <section class="pin-panel">
+          <div class="pin-card">
+            <image-slot id="p03-g3" placeholder=" "></image-slot>
+            <div class="pin-cap"><span class="k">03 — Result</span><h3>Drop the outcome or final view.</h3></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- PHASE 3 — vertical detail -->
+
+    <section class="pj-v">
+      <div class="pj-v-text">
+        <span class="num">01 — Overview</span>
+        <h2>Overview</h2>
+      </div>
+      <div class="pj-v-media">
+        <image-slot id="p03-v1" placeholder=" "></image-slot>
+      </div>
+    </section>
+    <section class="pj-v alt">
+      <div class="pj-v-text">
+        <span class="num">02 — Process</span>
+        <h2>Process</h2>
+      </div>
+      <div class="pj-v-media">
+        <image-slot id="p03-v2" placeholder=" "></image-slot>
+      </div>
+    </section>
+    <section class="pj-v">
+      <div class="pj-v-text">
+        <span class="num">03 — Outcome</span>
+        <h2>Outcome</h2>
+      </div>
+      <div class="pj-v-media">
+        <image-slot id="p03-v3" placeholder=" "></image-slot>
+      </div>
+    </section>
+
+  <footer class="pj-foot">
+    <a class="back" href="index.html#projects">&larr; All projects</a>
+    <a class="next" href="project-4.html">Next project &rarr;</a>
+  </footer>
+
+  <script src="./image-slot.js"></script>
+  <script src="./project-scroll.js"></script>
+</body>
+</html>
