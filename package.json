@@ -1,0 +1,17 @@
+{
+  "name": "fairlaw-panilla-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Fairlaw Panilla — portfolio site, with Playwright capstone QA suite.",
+  "scripts": {
+    "serve": "node serve.mjs",
+    "test": "playwright test",
+    "test:ui": "playwright test --ui",
+    "test:headed": "playwright test --headed",
+    "test:report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.61.1"
+  }
+}
